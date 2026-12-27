@@ -1,8 +1,8 @@
 """Parsers for llama-perplexity KL-divergence output and llama-bench JSON."""
 
-from dataclasses import dataclass
 import json
 import re
+from dataclasses import dataclass
 from typing import Any
 
 PPL_RE = re.compile(r"Final estimate:\s*PPL\s*=\s*([0-9.]+)\s*(?:\+/-|±)\s*([0-9.]+)")
