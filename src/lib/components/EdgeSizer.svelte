@@ -188,12 +188,12 @@
 
 	<div class="space-y-2.5">
 		{#each sizerRows as row (row.rec.quant)}
-			{@const wPct = Math.min(100, (row.mem.weightsGib / budgetGib) * 100)}
-			{@const kvPct = Math.min(100 - wPct, (row.mem.kvCacheGib / budgetGib) * 100)}
-			{@const sysPct = Math.min(
+			{const wPct = $derived(Math.min(100, (row.mem.weightsGib / budgetGib) * 100))}
+			{const kvPct = $derived(Math.min(100 - wPct, (row.mem.kvCacheGib / budgetGib) * 100))}
+			{const sysPct = $derived(Math.min(
 				100 - wPct - kvPct,
 				(row.mem.runtimeOverheadGib / budgetGib) * 100
-			)}
+			))}
 			<div class="rounded-lg border border-line p-3 text-xs space-y-2">
 				<div class="flex flex-wrap items-center justify-between gap-2">
 					<div class="flex items-center gap-2.5">
