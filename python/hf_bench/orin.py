@@ -13,15 +13,7 @@ from pathlib import Path
 
 from .models import QUANT_MATRIX, ModelSpec, QuantSpec
 from .parsers import parse_llama_bench_json
-from .quantize import BenchmarkRecord, model_work_dir, quant_gguf_path
-
-
-def _load_quality_from_work(work: Path, qname: str) -> tuple[dict[str, float | None], float | None]:
-    q_file = work / "quality" / f"{qname}.json"
-    if not q_file.exists():
-        return {}, None
-    data = json.loads(q_file.read_text(encoding="utf-8"))
-    return data, data.get("ppl_base_fp16")
+from .quantize import BenchmarkRecord, load_quality, model_work_dir, quant_gguf_path
 
 
 # nixpkgs' default CUDA, which must match the Orin's JetPack driver (JetPack 7: CUDA 13).
@@ -222,7 +214,7 @@ def bench_orin_all(
             weight_bytes = qpath.stat().st_size
             weight_gib = round(weight_bytes / (1024.0**3), 3)
             bpw = round((weight_bytes * 8.0) / (spec.params_b * 1e9), 2)
-            qual, base_ppl = _load_quality_from_work(work, qspec.name)
+            qual, base_ppl = load_quality(work, qspec.name)
 
             # Tegra CUDA context + KV/compute buffers require ~0.45 GiB above weight tensors.
             if weight_gib + 0.45 > mem_avail_gib:

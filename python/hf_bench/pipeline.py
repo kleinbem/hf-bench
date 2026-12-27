@@ -27,6 +27,7 @@ from .quantize import (
     _run_logged,
     build_imatrix,
     default_cache_dir,
+    load_quality,
     model_work_dir,
     prepare_f16,
     quant_gguf_path,
@@ -121,15 +122,7 @@ def eval_quality_all(
         base_logits.unlink()
 
 
-def _load_quality(work: Path, qname: str) -> tuple[dict[str, float | None], float | None]:
-    f16_file = work / "quality" / "F16.json"
-    base_ppl: float | None = None
-    if f16_file.exists():
-        base_ppl = json.loads(f16_file.read_text(encoding="utf-8")).get("ppl")
-    qfile = work / "quality" / f"{qname}.json"
-    if not qfile.exists():
-        return {}, base_ppl
-    return json.loads(qfile.read_text(encoding="utf-8")), base_ppl
+_load_quality = load_quality
 
 
 def bench_local_all(

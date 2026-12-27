@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import os
 import shutil
 import subprocess
@@ -97,6 +98,17 @@ def model_work_dir(cache_dir: Path, spec: ModelSpec) -> Path:
     for sub in ("gguf", "quality", "bench"):
         (d / sub).mkdir(parents=True, exist_ok=True)
     return d
+
+
+def load_quality(work: Path, qname: str) -> tuple[dict[str, float | None], float | None]:
+    f16_file = work / "quality" / "F16.json"
+    base_ppl: float | None = None
+    if f16_file.exists():
+        base_ppl = json.loads(f16_file.read_text(encoding="utf-8")).get("ppl")
+    qfile = work / "quality" / f"{qname}.json"
+    if not qfile.exists():
+        return {}, base_ppl
+    return json.loads(qfile.read_text(encoding="utf-8")), base_ppl
 
 
 def prepare_f16(spec: ModelSpec, cache_dir: Path) -> Path:
