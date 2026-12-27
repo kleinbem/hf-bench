@@ -1,15 +1,22 @@
 """Unit tests for parsers, KV-cache math, corpus generation, and card/Parquet exports."""
 
 import json
-from pathlib import Path
 import tempfile
 import unittest
+from pathlib import Path
 
 from hf_bench.corpus import write_corpora
-from hf_bench.export import export_all, orin_cuda, render_dataset_card, render_model_card
-from hf_bench.models import MODELS
+from hf_bench.export import (
+    export_all,
+    orin_cuda,
+    render_dataset_card,
+    render_model_card,
+)
+from hf_bench.models import MODELS, QUANT_MATRIX
+from hf_bench.orin import ORIN_RUNNER_PY, _ssh_opts_and_env
 from hf_bench.parsers import parse_llama_bench_json, parse_perplexity_output
-from hf_bench.pipeline import ORIN_RUNNER_PY
+from hf_bench.pipeline import _load_quality
+from hf_bench.quantize import model_work_dir, quant_gguf_path
 
 SAMPLE_PPL_LOG = """
 ====== Perplexity statistics ======
@@ -147,6 +154,36 @@ class HfBenchTests(unittest.TestCase):
         code = compile(ORIN_RUNNER_PY, "<orin_runner>", "exec")
         self.assertIsNotNone(code)
         self.assertIn("ina3221", ORIN_RUNNER_PY)
+
+    def test_quantize_paths_and_quality_loader(self) -> None:
+        spec = MODELS["qwen3-4b"]
+        qspec = QUANT_MATRIX[0]
+        with tempfile.TemporaryDirectory() as tmp:
+            work = model_work_dir(Path(tmp), spec)
+            self.assertTrue(work.is_dir())
+            gpath = quant_gguf_path(work, spec, qspec)
+            self.assertEqual(gpath.parent, work / "gguf")
+            self.assertIn(qspec.name, gpath.name)
+
+            # Missing quality file degrades cleanly to empty dict + None
+            self.assertEqual(_load_quality(work, qspec.name), ({}, None))
+
+            qdir = work / "quality"
+            qdir.mkdir(parents=True, exist_ok=True)
+            (qdir / "F16.json").write_text(json.dumps({"ppl": 6.7}), encoding="utf-8")
+            (qdir / f"{qspec.name}.json").write_text(
+                json.dumps({"ppl": 6.8}),
+                encoding="utf-8",
+            )
+            data, base = _load_quality(work, qspec.name)
+            self.assertAlmostEqual(base or 0.0, 6.7)
+            self.assertAlmostEqual(data["ppl"] or 0.0, 6.8)
+
+    def test_ssh_opts_enforces_batch_mode(self) -> None:
+        opts, env = _ssh_opts_and_env()
+        self.assertIn("BatchMode=yes", opts)
+        self.assertEqual(env["SSH_ASKPASS"], "/bin/false")
+        self.assertEqual(env["SSH_ASKPASS_REQUIRE"], "force")
 
 
 if __name__ == "__main__":
