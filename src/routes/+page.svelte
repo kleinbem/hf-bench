@@ -162,15 +162,15 @@
 
 {#snippet metricBadge(fitState: 'comfortable' | 'tight' | 'oom')}
 	{#if fitState === 'comfortable'}
-		<span class="rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-xs font-medium text-emerald-400">
+		<span class="rounded-full bg-status-success-soft px-2.5 py-0.5 text-xs font-medium text-status-success">
 			Fits Edge RAM
 		</span>
 	{:else if fitState === 'tight'}
-		<span class="rounded-full bg-amber-500/15 px-2.5 py-0.5 text-xs font-medium text-amber-400">
+		<span class="rounded-full bg-status-warning-soft px-2.5 py-0.5 text-xs font-medium text-status-warning">
 			Tight (&lt;550 MiB)
 		</span>
 	{:else}
-		<span class="rounded-full bg-rose-500/15 px-2.5 py-0.5 text-xs font-medium text-rose-400">
+		<span class="rounded-full bg-status-danger-soft px-2.5 py-0.5 text-xs font-medium text-status-danger">
 			OOM Cliff
 		</span>
 	{/if}

@@ -1,0 +1,4 @@
+# Generated lockfiles and committed static benchmark JSON excluded from code-metrics
+flake.lock
+package-lock.json
+static/data/
