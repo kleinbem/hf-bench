@@ -44,7 +44,7 @@
 		}
 	}
 
-	const initialFetch = loadTelemetry();
+	loadTelemetry();
 
 	let hardwareOptions = $derived(dataset ? listHardwareOptions(dataset.records) : []);
 
@@ -98,38 +98,36 @@
 		</div>
 	</header>
 
-	{#await initialFetch}
+	{#if loadError}
+		<div
+			role="alert"
+			class="surface-card border-status-danger-border p-6 text-sm text-status-danger"
+		>
+			Failed to load telemetry JSON: {loadError}
+		</div>
+	{:else if dataset}
+		<ParetoChart
+			records={filteredRecords}
+			models={dataset.models}
+			{hardwareOptions}
+			{paretoIds}
+			bind:selectedHardware
+			bind:selectedModel
+			bind:xMetric
+			bind:yMetric
+		/>
+
+		<EdgeSizer
+			records={dataset.records}
+			models={dataset.models}
+			bind:sizerModelSlug
+			bind:budgetGib
+			bind:contextTokens
+			bind:kvBits
+		/>
+
+		<BenchmarkTable records={filteredRecords} />
+	{:else}
 		<div class="surface-card p-8 text-sm text-muted">Loading benchmark telemetry…</div>
-	{:then}
-		{#if loadError}
-			<div
-				role="alert"
-				class="surface-card border-status-danger-border p-6 text-sm text-status-danger"
-			>
-				Failed to load telemetry JSON: {loadError}
-			</div>
-		{:else if dataset}
-			<ParetoChart
-				records={filteredRecords}
-				models={dataset.models}
-				{hardwareOptions}
-				{paretoIds}
-				bind:selectedHardware
-				bind:selectedModel
-				bind:xMetric
-				bind:yMetric
-			/>
-
-			<EdgeSizer
-				records={dataset.records}
-				models={dataset.models}
-				bind:sizerModelSlug
-				bind:budgetGib
-				bind:contextTokens
-				bind:kvBits
-			/>
-
-			<BenchmarkTable records={filteredRecords} />
-		{/if}
-	{/await}
+	{/if}
 </main>

@@ -284,7 +284,7 @@
 
 		<div class="space-y-4">
 			{#if activePoint}
-				{@const r = activePoint.rec}
+				{const r = $derived(activePoint.rec)}
 				<div class="rounded-lg border border-line p-4 text-xs space-y-2">
 					<div class="flex items-center justify-between gap-2">
 						<span class="font-semibold text-sm text-heading">{r.model_name} · {r.quant}</span>
